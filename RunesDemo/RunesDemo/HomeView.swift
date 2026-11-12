@@ -24,7 +24,7 @@ struct HomeView: View {
                     demo("Async Demo", "Using the SharedAsyncStream datasource.")
                 }
                 NavigationLink(value: Destinations.scene) {
-                    demo("Scene Demo", "Using the sceneGeometry environment variable.")
+                    demo("Scene Demo", "Using sceneGeometry and hidesOnVerticalScroll.")
                 }
                 NavigationLink(value: Destinations.toasts) {
                     demo("Toasts Demo", "Presenting toasts and other overlays.")

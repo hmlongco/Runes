@@ -43,10 +43,12 @@ struct SceneDemoView: View {
                     widthCard
                 }
                 .padding(PADDING)
+                .padding(.bottom, 60)
             }
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Scene Demo")
+        .hidesOnVerticalScroll(for: .tabBar)
     }
 
     private var firstColumnWidth: CGFloat {

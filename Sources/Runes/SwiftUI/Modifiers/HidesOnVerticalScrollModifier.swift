@@ -85,23 +85,48 @@ extension View {
     /// If you need the flag for anything else, or want to drive several elements from it, use
     /// ``hidesOnVerticalScroll(_:)`` and manage the state yourself.
     ///
-    /// - Parameter placement: The toolbar element to hide and show, such as `.tabBar` or `.navigationBar`.
+    /// Limit hiding to the sidebar presentation of a tab view:
+    ///
+    /// ```swift
+    /// ScrollView { content }
+    ///     .hidesOnVerticalScroll(for: .tabBar, hide: .sidebar)
+    /// ```
+    ///
+    /// `.sidebar` is decided by the `tabBarPlacement` environment value, so it only has an effect
+    /// inside a `TabView`. Outside one, the element is never hidden.
+    ///
+    /// - Parameters:
+    ///   - placement: The toolbar element to hide and show, such as `.tabBar` or `.navigationBar`.
+    ///   - hide: When hiding is allowed. Defaults to ``ScrollHideBehavior/always``.
     /// - Returns: A view that hides and shows `placement` as its scroll view moves.
     @available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
-    public func hidesOnVerticalScroll(for placement: ToolbarPlacement) -> some View {
-        modifier(HidesToolbarOnVerticalScroll(placement: placement))
+    public func hidesOnVerticalScroll(
+        for placement: ToolbarPlacement,
+        hide: ScrollHideBehavior = .always
+    ) -> some View {
+        modifier(HidesToolbarOnVerticalScroll(placement: placement, hide: hide))
     }
 }
 
 @available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
 private struct HidesToolbarOnVerticalScroll: ViewModifier {
     let placement: ToolbarPlacement
+    let hide: ScrollHideBehavior
+
     @State private var isVisible = true
+    @Environment(\.tabBarPlacement) private var tabBarPlacement
+
+    private var canHide: Bool {
+        switch hide {
+        case .always: true
+        case .sidebar: tabBarPlacement == .sidebar
+        }
+    }
 
     func body(content: Content) -> some View {
         content
             .hidesOnVerticalScroll($isVisible)
-            .toolbarVisibility(isVisible ? .visible : .hidden, for: placement)
+            .toolbarVisibility(isVisible || !canHide ? .visible : .hidden, for: placement)
     }
 }
 
