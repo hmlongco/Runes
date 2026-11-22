@@ -21,6 +21,7 @@ struct SceneDemoView: View {
                         orientationCard
                         sizeCard
                         sizesCard
+                        miscCard
                         widthCard
                     }
                     .frame(width: firstColumnWidth)
@@ -40,6 +41,7 @@ struct SceneDemoView: View {
                     sizeCard
                     sizesCard
                     insetsCard
+                    miscCard
                     widthCard
                 }
                 .padding(PADDING)
@@ -72,7 +74,13 @@ struct SceneDemoView: View {
     private var sizeCard: some View {
         SceneCard("Size", rows: [
             ("Size", sceneGeometry.size.formatted),
-            ("Safe Area Size", sceneGeometry.safeAreaSize.formatted),
+            ("Safe Area Size", sceneGeometry.safeAreaSize.formatted)
+        ])
+    }
+
+    private var miscCard: some View {
+        SceneCard("Miscellaneous", rows: [
+            ("Aspect Ratio", sceneGeometry.aspectRatio.description),
         ])
     }
 

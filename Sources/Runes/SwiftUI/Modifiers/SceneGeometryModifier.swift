@@ -120,6 +120,20 @@ extension SceneGeometry {
     /// landscape when running folded on a Duo.
     public var isLandscape: Bool { size.width > size.height }
 
+    // other
+
+    /// Aspect ratio.
+    public var aspectRatio: CGFloat {
+        if isPortrait {
+            size.height / size.width
+        } else {
+            size.width / size.height
+        }
+    }
+
+    /// A Boolean value that indicates if we have divisions (e.g. multiple safe areas).
+    public var hasDivisions: Bool { sizes.count > 1 }
+
 }
 
 extension EnvironmentValues {
