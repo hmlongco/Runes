@@ -124,11 +124,22 @@ extension SceneGeometry {
 
     /// Aspect ratio.
     public var aspectRatio: CGFloat {
-        if isPortrait {
+        let a = if isPortrait {
             size.height / size.width
         } else {
             size.width / size.height
         }
+        return CGFloat(Int(a * 100)) / 100.0
+    }
+
+    /// Safe area aspect ratio.
+    public var safeAreaAspectRatio: CGFloat {
+        let a = if isPortrait {
+            safeAreaSize.height / safeAreaSize.width
+        } else {
+            safeAreaSize.width / safeAreaSize.height
+        }
+        return CGFloat(Int(a * 100)) / 100.0
     }
 
     /// A Boolean value that indicates if we have divisions (e.g. multiple safe areas).

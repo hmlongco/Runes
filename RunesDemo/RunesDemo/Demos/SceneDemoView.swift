@@ -81,6 +81,7 @@ struct SceneDemoView: View {
     private var miscCard: some View {
         SceneCard("Miscellaneous", rows: [
             ("Aspect Ratio", sceneGeometry.aspectRatio.description),
+            ("Safe Area Aspect Ratio", sceneGeometry.safeAreaAspectRatio.description),
         ])
     }
 
