@@ -21,7 +21,7 @@ struct SceneDemoView: View {
                         orientationCard
                         sizeCard
                         sizesCard
-                        miscCard
+                        aspectCard
                         widthCard
                     }
                     .frame(width: firstColumnWidth)
@@ -30,6 +30,7 @@ struct SceneDemoView: View {
                     VStack(spacing: PADDING) {
                         sizeClassesCard
                         insetsCard
+                        idiomCard
                         widthCard
                     }
                 }
@@ -41,7 +42,8 @@ struct SceneDemoView: View {
                     sizeCard
                     sizesCard
                     insetsCard
-                    miscCard
+                    aspectCard
+                    idiomCard
                     widthCard
                 }
                 .padding(PADDING)
@@ -78,10 +80,17 @@ struct SceneDemoView: View {
         ])
     }
 
-    private var miscCard: some View {
-        SceneCard("Miscellaneous", rows: [
+    private var aspectCard: some View {
+        SceneCard("Aspect Ratio", rows: [
             ("Aspect Ratio", sceneGeometry.aspectRatio.description),
             ("Safe Area Aspect Ratio", sceneGeometry.safeAreaAspectRatio.description),
+        ])
+    }
+
+    private var idiomCard: some View {
+        SceneCard("Idiom", rows: [
+            ("Device Idiom", sceneGeometry.deviceIdiom.description),
+            ("Layout Idiom", sceneGeometry.layoutIdiom.description),
         ])
     }
 

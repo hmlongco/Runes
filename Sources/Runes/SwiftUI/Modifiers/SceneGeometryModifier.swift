@@ -71,6 +71,12 @@ public final class SceneGeometry: @unchecked Sendable {
     /// This reflects the root of the scene. A sheet or popover can have a different size class than the one reported here.
     /// The value is `nil` on platforms that don't provide size classes.
     public internal(set) var verticalSizeClass: UserInterfaceSizeClass?
+
+    /// The user interface idiom of the device the scene is running on.
+    ///
+    /// This is what the system reports, so an iPhone Duo is always `.phone`, even when it's opened up like a tablet. Use
+    /// ``layoutIdiom`` to choose a layout. The value is `.unspecified` until the first layout pass.
+    public internal(set) var deviceIdiom: UIUserInterfaceIdiom = .unspecified
 }
 
 extension SceneGeometry {
@@ -121,6 +127,16 @@ extension SceneGeometry {
     public var isLandscape: Bool { size.width > size.height }
 
     // other
+
+    /// The idiom that the layout of the scene should target, which isn't always the idiom of the device.
+    ///
+    /// A scene is `.pad` when both of its size classes are regular, or when the system divides it, such as an iPhone Duo
+    /// that's opened up. Otherwise it's `.phone`, which includes an iPad scene that's narrower than a phone, and a Duo that's
+    /// closed. Idioms other than phone and pad, such as `.mac` and `.tv`, are returned as is, as is the device idiom
+    /// when the size classes aren't known yet.
+    public var layoutIdiom: UIUserInterfaceIdiom {
+        Self.layoutIdiom(for: deviceIdiom, horizontalSizeClass: horizontalSizeClass, verticalSizeClass: verticalSizeClass, isDivided: hasDivisions)
+    }
 
     /// Aspect ratio.
     public var aspectRatio: CGFloat {
@@ -197,6 +213,9 @@ struct SceneGeometryModifier: ViewModifier {
                 sceneGeometry.sizes = SceneGeometry.sizes(dividing: new.safeSize, by: new.dividers)
                 sceneGeometry.safeAreaInsets = new.insets
             }
+            .onAppear {
+                sceneGeometry.deviceIdiom = UIUserInterfaceIdiom.current
+            }
             .onChange(of: horizontalSizeClass, initial: true) { _, newValue in
                 sceneGeometry.horizontalSizeClass = newValue
             }
@@ -207,6 +226,19 @@ struct SceneGeometryModifier: ViewModifier {
 }
 
 extension SceneGeometry {
+
+    /// Chooses the layout idiom for a device idiom, the size classes of its scene, and whether the scene is divided.
+    static func layoutIdiom(
+        for idiom: UIUserInterfaceIdiom,
+        horizontalSizeClass: UserInterfaceSizeClass?,
+        verticalSizeClass: UserInterfaceSizeClass?,
+        isDivided: Bool
+    ) -> UIUserInterfaceIdiom {
+        guard idiom == .phone || idiom == .pad else { return idiom }
+        if isDivided { return .pad }
+        guard let horizontalSizeClass, let verticalSizeClass else { return idiom }
+        return horizontalSizeClass == .regular && verticalSizeClass == .regular ? .pad : .phone
+    }
 
     /// Splits `size` around the frames of the regions that divide it.
     ///
@@ -275,5 +307,60 @@ private struct Measurement: Equatable, Sendable {
             self.safeSize = proxy.size
             self.insets = proxy.safeAreaInsets
         }
+    }
+}
+
+// MARK: - Platform shim
+
+#if os(macOS) || os(watchOS)
+/// Stands in for UIKit's `UIUserInterfaceIdiom` on platforms that don't have UIKit, so ``SceneGeometry`` has the same API everywhere.
+///
+/// A Mac reports `.mac`. watchOS has no matching case, so it reports `.unspecified`.
+public enum UIUserInterfaceIdiom: Int, Sendable, CustomStringConvertible {
+    case unspecified = -1
+    case phone = 0
+    case pad = 1
+    case tv = 2
+    case carPlay = 3
+    case mac = 5
+    case vision = 6
+
+    public var description: String { textDescription }
+}
+#else
+extension UIUserInterfaceIdiom: @retroactive CustomStringConvertible {
+    /// A text description of the idiom, such as "phone" or "pad".
+    public var description: String { textDescription }
+}
+#endif
+
+extension UIUserInterfaceIdiom {
+    /// The name of the idiom, shared by the debug description on every platform.
+    var textDescription: String {
+        switch self {
+        case .unspecified: "unspecified"
+        case .phone: "phone"
+        case .pad: "pad"
+        case .tv: "tv"
+        case .carPlay: "carPlay"
+        case .mac: "mac"
+        case .vision: "vision"
+        #if !(os(macOS) || os(watchOS))
+        @unknown default: "unknown(\(rawValue))"
+        #endif
+        }
+    }
+}
+
+extension UIUserInterfaceIdiom {
+    /// The idiom of the device the app is running on.
+    @MainActor static var current: UIUserInterfaceIdiom {
+        #if os(macOS)
+        .mac
+        #elseif os(watchOS)
+        .unspecified
+        #else
+        UIDevice.current.userInterfaceIdiom
+        #endif
     }
 }
