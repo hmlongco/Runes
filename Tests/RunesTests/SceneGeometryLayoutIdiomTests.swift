@@ -56,7 +56,7 @@ struct SceneGeometryLayoutIdiomTests {
 
     @Test func layoutIdiomFollowsTheGeometry() {
         let geometry = SceneGeometry()
-        geometry.idiom = .phone
+        geometry.deviceIdiom = .phone
         geometry.horizontalSizeClass = .compact
         geometry.verticalSizeClass = .regular
         #expect(geometry.layoutIdiom == .phone)
@@ -70,13 +70,13 @@ struct SceneGeometryLayoutIdiomTests {
     }
 
     @Test func idiomsDescribeThemselves() {
-        #expect(UIUserInterfaceIdiom.unspecified.debugDescription == "unspecified")
-        #expect(UIUserInterfaceIdiom.phone.debugDescription == "phone")
-        #expect(UIUserInterfaceIdiom.pad.debugDescription == "pad")
-        #expect(UIUserInterfaceIdiom.tv.debugDescription == "tv")
-        #expect(UIUserInterfaceIdiom.carPlay.debugDescription == "carPlay")
-        #expect(UIUserInterfaceIdiom.mac.debugDescription == "mac")
-        #expect(UIUserInterfaceIdiom.vision.debugDescription == "vision")
-        #expect(String(reflecting: UIUserInterfaceIdiom.pad) == "pad")
+        #expect(UIUserInterfaceIdiom.unspecified.description == "unspecified")
+        #expect(UIUserInterfaceIdiom.phone.description == "phone")
+        #expect(UIUserInterfaceIdiom.pad.description == "pad")
+        #expect(UIUserInterfaceIdiom.tv.description == "tv")
+        #expect(UIUserInterfaceIdiom.carPlay.description == "carPlay")
+        #expect(UIUserInterfaceIdiom.mac.description == "mac")
+        #expect(UIUserInterfaceIdiom.vision.description == "vision")
+        #expect("\(UIUserInterfaceIdiom.pad)" == "pad")
     }
 }
