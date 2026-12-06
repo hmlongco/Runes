@@ -1,5 +1,9 @@
 # Runes Changelog
 
+### Release 1.0.4
+
+* Added idiom attributes to scene geometry
+
 ### Release 1.0.3
 
 * Adds hidesOnVerticalScroll modifiers
